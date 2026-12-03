@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080f20">
+<title>NEXUS Messenger 0.5</title>
+<style>
+:root{--bg:#080f20;--panel:#101b31;--panel2:#192945;--blue:#3978ff;--text:#f2f6ff;--muted:#91a2c0;--line:#263754;--green:#43d6a0;--red:#d95772}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;color:inherit}
+.app{max-width:620px;margin:auto;min-height:100dvh;padding-bottom:75px}
+header{height:65px;background:#0d172b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 17px;position:sticky;top:0;z-index:5}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}.logo span{color:var(--blue)}
+.status{font-size:11px;color:var(--green)}
+.page{display:none;padding:17px}.page.active{display:block}
+h2{font-size:22px;margin:5px 0 17px}h3{font-size:16px}
+.field,.search{width:100%;padding:13px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:white;outline:none;margin:6px 0 12px}
+.row{display:flex;gap:8px;align-items:center}.row .field{flex:1;min-width:0}
+.primary{background:var(--blue);padding:12px 15px;border-radius:11px;font-weight:bold}
+.secondary{background:var(--panel2);padding:10px 12px;border-radius:10px}
+.danger{background:#612d40;padding:10px 12px;border-radius:10px}
+.chip{background:#172541;border:1px solid var(--line);padding:8px 11px;border-radius:20px;color:#c7d7f5}
+.tabs{display:flex;gap:7px;overflow:auto;margin:0 0 14px}
+.tabs button{white-space:nowrap}
+.item{display:flex;align-items:center;gap:11px;padding:12px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:hover{background:#111d33}.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#286cff,#754bff);display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.details{flex:1;min-width:0}.name{font-weight:bold;margin-bottom:5px}.preview{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.small{font-size:11px;color:var(--muted)}.empty{text-align:center;padding:35px;color:var(--muted)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:620px;height:68px;background:#101b31;border-top:1px solid var(--line);display:flex;z-index:10}
+nav button{flex:1;background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav b{font-size:20px}nav button.active{color:#70a0ff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0}
+.chat-page{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);max-width:620px;margin:auto;flex-direction:column}
+.chat-page.open{display:flex}
+.chat-head{height:64px;background:#0d182d;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;gap:10px}
+.back{background:var(--panel2);border-radius:10px;padding:9px 13px;font-size:20px}
+.messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px}
+.message{max-width:85%;padding:11px 12px;border-radius:15px;background:#172541;align-self:flex-start;overflow-wrap:anywhere}
+.message.mine{background:#2458b8;align-self:flex-end}.message.pinned{outline:1px solid #ffc65c}
+.msgtime{text-align:right;font-size:10px;opacity:.65;margin-top:5px}
+.tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tools button{font-size:11px;padding:5px 7px;border-radius:7px;background:#071329;color:#dce7ff}
+.quote{padding:7px;border-left:3px solid #83aaff;background:#07132966;margin-bottom:7px;font-size:12px}
+.composer{background:#0d182d;border-top:1px solid var(--line);padding:9px;display:flex;gap:7px;align-items:center}
+.composer input{flex:1;min-width:0;background:var(--panel2);border:0;border-radius:22px;padding:12px;color:white;outline:none}
+.send{background:var(--blue);width:43px;height:43px;border-radius:50%;font-size:19px}
+.replybar{display:none;padding:8px 13px;background:#172541;color:#c6d9ff;font-size:12px;justify-content:space-between}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:40;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}.modalbox{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-height:85vh;overflow:auto}
+.modalbox h3{margin-top:0}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.profile{background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:18px;text-align:center}
+.profilepic{width:85px;height:85px;margin:auto auto 12px;border-radius:50%;background:linear-gradient(135deg,#286cff,#754bff);display:grid;place-items:center;font-size:28px;overflow:hidden}
+.profilepic img{width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">NE<span>X</span>US</div><div class="status">● LOCAL MODE</div></header>
+
+<section class="page active" id="chatsPage">
+<h2>Сообщения</h2>
+<div class="tabs">
+<button class="chip" onclick="setFilter('all')">Все</button>
+<button class="chip" onclick="setFilter('unarchived')">Основные</button>
+<button class="chip" onclick="setFilter('favorites')">⭐ Избранное</button>
+<button class="chip" onclick="setFilter('groups')">Группы</button>
+<button class="chip" onclick="setFilter('channels')">Каналы</button>
+<button class="chip" onclick="setFilter('archive')">Архив</button>
+</div>
+<input class="search" id="chatSearch" placeholder="Поиск чатов..." oninput="renderChats()">
+<div class="row">
+<button class="primary" onclick="createRoom('group')">＋ Группа</button>
+<button class="secondary" onclick="createRoom('channel')">＋ Канал</button>
+</div>
+<div id="chatList"></div>
+</section>
+
+<section class="page" id="contactsPage">
+<h2>Контакты</h2>
+<input class="search" id="contactSearch" placeholder="Поиск контактов..." oninput="renderContacts()">
+<div class="row">
+<input class="field" id="newContact" placeholder="Имя контакта">
+<button class="primary" onclick="addContact()">＋</button>
+</div>
+<div id="contactList"></div>
+</section>
+
+<section class="page" id="profilePage">
+<h2>Мой профиль</h2>
+<div class="profile">
+<div class="profilepic" id="profilePic">N</div>
+<div class="name" id="profileName">NEXUS User</div>
+<div class="small" id="profileBio">Пользователь NEXUS</div>
+</div>
+<p class="small">Имя</p><input class="field" id="editName" maxlength="30">
+<p class="small">О себе</p><input class="field" id="editBio" maxlength="100">
+<p class="small">Фото профиля</p><input class="field" type="file" id="profileFile" accept="image/*">
+<button class="primary" style="width:100%" onclick="saveProfile()">Сохранить профиль</button>
+<div class="card">
+<h3>Безопасность</h3>
+<p class="small">PIN-код для входа в приложение</p>
+<button class="secondary" onclick="changePin()">Настроить PIN</button>
+<button class="danger" onclick="removePin()">Отключить PIN</button>
+</div>
+</section>
+
+<section class="page" id="settingsPage">
+<h2>Дополнительно</h2>
+<div class="card">
+<h3>Папки чатов</h3>
+<div class="row"><input class="field" id="folderName" placeholder="Название папки"><button class="primary" onclick="addFolder()">＋</button></div>
+<div id="folderList"></div>
+</div>
+<div class="card">
+<h3>Настройки приложения</h3>
+<p class="small">Данные хранятся локально в браузере.</p>
+<button class="secondary" onclick="exportData()">Экспорт данных</button>
+<button class="secondary" onclick="$('importFile').click()">Импорт данных</button>
+<input hidden type="file" id="importFile" accept=".json" onchange="importData(event)">
+</div>
+</section>
+
+<nav>
+<button class="active" onclick="showPage('chatsPage',this)"><b>▣</b>Чаты</button>
+<button onclick="showPage('contactsPage',this)"><b>♙</b>Контакты</button>
+<button onclick="showPage('profilePage',this)"><b>◉</b>Профиль</button>
+<button onclick="showPage('settingsPage',this)"><b>⚙</b>Ещё</button>
+</nav>
+</div>
+
+<div class="chat-page" id="chatPage">
+<div class="chat-head">
+<button class="back" onclick="closeChat()">‹</button>
+<div class="avatar" id="roomAvatar">N</div>
+<div class="details"><div class="name" id="roomName">Чат</div><div class="small" id="roomStatus">Локальный чат</div></div>
+<button class="secondary" onclick="roomMenu()">•••</button>
+</div>
+<div class="messages" id="messages"></div>
+<div class="replybar" id="replyBar"><span id="replyText"></span><button onclick="cancelReply()">✕</button></div>
+<div class="composer">
+<button class="secondary" onclick="showStickers()">☺</button>
+<button class="secondary" onclick="$('imageFile').click()">＋</button>
+<input hidden type="file" id="imageFile" accept="image/*" onchange="sendImage(event)">
+<input id="messageInput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button class="secondary" onclick="startVoice()">🎤</button>
+<button class="send" onclick="sendMessage()">➤</button>
+</div>
+</div>
+
+<div class="modal" id="modal"><div class="modalbox" id="modalContent"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let people=load('nx_people',[
+{id:'team',name:'NEXUS Team',bio:'Команда NEXUS',kind:'person'},
+{id:'alex',name:'Alex',bio:'На связи',kind:'person'},
+{id:'space',name:'Space',bio:'Исследую космос',kind:'person'},
+{id:'cyber',name:'Cyber',bio:'Игры и технологии',kind:'person'},
+{id:'mira',name:'Mira',bio:'Привет!',kind:'person'}
+]);
+let rooms=load('nx_rooms',{});
+let folders=load('nx_folders',[]);
+let profile=load('nx_profile',{name:'NEXUS User',bio:'Пользователь NEXUS',avatar:''});
+let pin=load('nx_pin','');
+let current=null,replyId=null,filter='all',recorder=null,recordChunks=[];
+function persist(){save('nx_people',people);save('nx_rooms',rooms);save('nx_folders',folders);save('nx_profile',profile);save('nx_pin',pin)}
+function getRoom(id){if(!rooms[id])rooms[id]={messages:[],archived:false,favorite:false,pinned:false,muted:false,folder:'',roles:{}};return rooms[id]}
+function findPerson(id){return people.find(p=>p.id===id)}
+function label(p){return p.type==='channel'?'📢 ':p.type==='group'?'👥 ':''}
+function initial(name){return (name||'?').slice(0,1).toUpperCase()}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
+function openModal(html){$('modalContent').innerHTML=html;$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open')}
+function setFilter(f){filter=f;renderChats()}
+function renderChats(){
+let q=$('chatSearch').value.toLowerCase();
+let list=people.filter(p=>{
+let r=getRoom(p.id),arch=!!r.archived;
+if(filter==='archive'&&!arch)return false;
+if(filter==='unarchived'&&arch)return false;
+if(filter==='favorites'&&!r.favorite)return false;
+if(filter==='groups'&&p.type!=='group')return false;
+if(filter==='channels'&&p.type!=='channel')return false;
+if(filter!=='archive'&&filter!=='all'&&filter!=='unarchived'&&filter!=='favorites'&&filter!=='groups'&&filter!=='channels'&&r.folder!==filter)return false;
+if(filter==='all'&&arch)return false;
+return p.name.toLowerCase().includes(q);
+});
+list.sort((a,b)=>Number(getRoom(b.id).pinned)-Number(getRoom(a.id).pinned));
+$('chatList').innerHTML=list.length?list.map(p=>{
+let r=getRoom(p.id),m=r.messages.at(-1);
+return `<div class="item"><div class="avatar" onclick="openChat('${p.id}')">${p.avatar?'<img src="'+p.avatar+'">':initial(p.name)}</div><div class="details" onclick="openChat('${p.id}')"><div class="name">${label(p)}${esc(p.name)} ${r.favorite?'⭐':''} ${r.pinned?'📌':''}</div><div class="preview">${m?esc(m.text||m.kind||'Вложение'):esc(p.bio||'Начни общение')}</div></div><button class="secondary" onclick="quickRoomMenu('${p.id}')">•••</button></div>`;
+}).join(''):'<div class="empty">Здесь пока пусто</div>';
+}
+function quickRoomMenu(id){
+let r=getRoom(id);
+openModal(`<h3>Управление чатом</h3>
+<button class="secondary" style="width:100%;margin:4px" onclick="toggleRoom('${id}','pinned')">📌 ${r.pinned?'Открепить':'Закрепить'}</button>
+<button class="secondary" style="width:100%;margin:4px" onclick="toggleRoom('${id}','favorite')">⭐ ${r.favorite?'Убрать из избранного':'В избранное'}</button>
+<button class="secondary" style="width:100%;margin:4px" onclick="toggleRoom('${id}','muted')">🔕 ${r.muted?'Включить':'Отключить'} уведомления</button>
+<button class="secondary" style="width:100%;margin:4px" onclick="archiveRoom('${id}')">${r.archived?'Вернуть из архива':'В архив'}</button>
+<button class="secondary" style="width:100%;margin:4px" onclick="chooseFolder('${id}')">🗂️ Переместить в папку</button>
+<button class="danger" style="width:100%;margin:4px" onclick="clearHistory('${id}')">Очистить историю</button>
+<button class="danger" style="width:100%;margin:4px" onclick="deleteRoom('${id}')">Удалить чат</button>
+<div class="modal-actions"><button class="secondary" onclick="closeModal()">Закрыть</button></div>`);
+}
+function toggleRoom(id,key){getRoom(id)[key]=!getRoom(id)[key];persist();closeModal();renderChats()}
+function archiveRoom(id){getRoom(id).archived=!getRoom(id).archived;persist();closeModal();renderChats()}
+function clearHistory(id){if(!confirm('Удалить все сообщения в этом чате?'))return;getRoom(id).messages=[];persist();closeModal();if(current===id)renderMessages();renderChats()}
+function deleteRoom(id){if(!confirm('Полностью удалить чат и его историю?'))return;delete rooms[id];people=people.filter(p=>p.id!==id);persist();closeModal();if(current===id)closeChat();renderChats();renderContacts()}
+function chooseFolder(id){
+openModal(`<h3>Папка чата</h3><select class="field" id="folderChoice"><option value="">Без папки</option>${folders.map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join('')}</select><button class="primary" onclick="getRoom('${id}').folder=$('folderChoice').value;persist();closeModal();renderChats()">Сохранить</button>`);
+}
+function createRoom(type){
+openModal(`<h3>${type==='group'?'Создать группу':'Создать канал'}</h3>
+<input class="field" id="roomNewName" placeholder="Название">
+<textarea class="field" id="roomNewBio" placeholder="Описание"></textarea>
+<button class="primary" onclick="finishCreate('${type}')">Создать</button>
+<button class="secondary" onclick="closeModal()">Отмена</button>`);
+}
+function finishCreate(type){
+let name=$('roomNewName').value.trim();if(!name)return alert('Введи название');
+let id='room_'+Date.now();people.push({id,name,bio:$('roomNewBio').value.trim(),type,kind:type,avatar:''});
+getRoom(id);persist();closeModal();renderChats();renderContacts();openChat(id);
+}
+function addContact(){
+let name=$('newContact').value.trim();if(!name)return alert('Введи имя');
+if(people.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Контакт уже существует');
+people.push({id:'person_'+Date.now(),name,bio:'Новый контакт',kind:'person'});$('newContact').value='';persist();renderContacts();renderChats();
+}
+function renderContacts(){
+let q=$('contactSearch').value.toLowerCase(),list=people.filter(p=>p.name.toLowerCase().includes(q));
+$('contactList').innerHTML=list.map(p=>`<div class="item"><div class="avatar">${initial(p.name)}</div><div class="details"><div class="name">${esc(p.name)}</div><div class="preview">${esc(p.bio||'Контакт')}</div></div><button class="secondary" onclick="openChat('${p.id}')">Написать</button></div>`).join('');
+}
+function openChat(id){
+current=id;let p=findPerson(id);if(!p)return;
+$('roomName').textContent=label(p)+p.name;$('roomAvatar').textContent=initial(p.name);
+$('roomStatus').textContent=p.type==='channel'?'Канал · локальный':p.type==='group'?'Группа · локальная':'Локальный контакт';
+$('chatPage').classList.add('open');cancelReply();renderMessages();
+}
+function closeChat(){$('chatPage').classList.remove('open');current=null;renderChats()}
+function roomMenu(){
+let p=findPerson(current),r=getRoom(current);
+openModal(`<h3>${esc(p.name)}</h3>
+<p class="small">${esc(p.bio||'')}</p>
+<button class="secondary" style="width:100%;margin:4px" onclick="editRoom()">Изменить название и описание</button>
+<button class="secondary" style="width:100%;margin:4px" onclick="manageRoles()">👑 Управление ролями</button>
+<button class="secondary" style="width:100%;margin:4px" onclick="makeInvite()">🔗 Пригласительная ссылка</button>
+<button class="secondary" style="width:100%;margin:4px" onclick="createPoll()">📊 Создать опрос</button>
+<button class="secondary" style="width:100%;margin:4px" onclick="quickRoomMenu('${current}')">Другие настройки</button>
+<button class="secondary" onclick="closeModal()">Закрыть</button>`);
+}
+function editRoom(){
+let p=findPerson(current);
+openModal(`<h3>Редактирование</h3><input class="field" id="rename" value="${esc(p.name)}"><textarea class="field" id="reBio">${esc(p.bio||'')}</textarea><button class="primary" onclick="pUpdate()">Сохранить</button>`);
+}
+function pUpdate(){let p=findPerson(current);p.name=$('rename').value.trim()||p.name;p.bio=$('reBio').value;persist();closeModal();openChat(current);renderChats()}
+function manageRoles(){
+let p=findPerson(current);let r=getRoom(current);
+openModal(`<h3>Роли участников</h3><p class="small">Локальное управление ролями для этой группы или канала.</p>
+${people.filter(x=>x.id!==current).map(x=>`<div class="item"><span class="details">${esc(x.name)}</span><select class="field" onchange="getRoom('${current}').roles['${x.id}']=this.value;persist()" style="width:145px"><option value="Участник">Участник</option><option value="Модератор" ${r.roles[x.id]==='Модератор'?'selected':''}>Модератор</option><option value="Администратор" ${r.roles[x.id]==='Администратор'?'selected':''}>Администратор</option></select></div>`).join('')}
+<div class="small">Владелец: ${esc(profile.name)}</div><button class="secondary" onclick="closeModal()">Готово</button>`);
+}
+function makeInvite(){
+let code='NEXUS-'+Math.random().toString(36).slice(2,9).toUpperCase();
+let link=location.href.split('?')[0]+'?invite='+code;
+openModal(`<h3>Приглашение</h3><p class="small">Демо-ссылка. Для реального приглашения потребуется сервер.</p><input class="field" id="inviteValue" value="${esc(link)}"><button class="primary" onclick="copyText($('inviteValue').value)">Копировать ссылку</button>`);
+}
+function copyText(t){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>alert('Скопировано')).catch(()=>prompt('Скопируй:',t));else prompt('Скопируй:',t)}
+function sendMessage(){
+let text=$('messageInput').value.trim();if(!text||!current)return;
+let p=findPerson(current);if(p.type==='channel'&&false)return;
+let m={id:'m'+Date.now(),text,mine:true,time:now(),edited:false,pinned:false,reactions:[],kind:'text'};
+if(replyId){let old=getRoom(current).messages.find(x=>x.id===replyId);if(old)m.replyText=old.text||old.kind}
+getRoom(current).messages.push(m);$('messageInput').value='';cancelReply();persist();renderMessages();
+}
+function now(){return new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function renderMessages(){
+if(!current)return;
+let msgs=getRoom(current).messages;
+$('messages').innerHTML=msgs.map(m=>`<div class="message ${m.mine?'mine':''} ${m.pinned?'pinned':''}">
+${m.pinned?'<div class="small">📌 Закреплено</div>':''}
+${m.replyText?`<div class="quote">${esc(m.replyText)}</div>`:''}
+${m.kind==='image'?`<img src="${m.data}" style="max-width:100%;border-radius:10px">`:m.kind==='voice'?`<audio controls src="${m.data}" style="max-width:100%"></audio>`:m.kind==='poll'?pollHTML(m):esc(m.text||'')}
+<div class="msgtime">${esc(m.time||'')}${m.edited?' · изменено':''}</div>
+${(m.reactions||[]).length?`<div>${m.reactions.map(x=>esc(x)).join(' ')}</div>`:''}
+<div class="tools">
+<button onclick="replyMessage('${m.id}')">↩ Ответ</button>
+<button onclick="reactMessage('${m.id}','❤️')">❤️</button>
+<button onclick="reactMessage('${m.id}','😂')">😂</button>
+<button onclick="forwardMessage('${m.id}')">↗ Переслать</button>
+<button onclick="copyMessage('${m.id}')">Копировать</button>
+${m.mine?`<button onclick="editMessage('${m.id}')">Изменить</button><button onclick="deleteMessage('${m.id}')">Удалить</button>`:''}
+<button onclick="pinMessage('${m.id}')">${m.pinned?'Открепить':'Закрепить'}</button>
+</div></div>`).join('');
+$('messages').scrollTop=$('messages').scrollHeight;
+}
+function pollHTML(m){return `<b>${esc(m.text)}</b>${(m.options||[]).map((o,i)=>`<button class="secondary" style="display:block;width:100%;margin-top:6px;text-align:left" onclick="votePoll('${m.id}',${i})">${esc(o)} · ${m.votes?.[i]||0}</button>`).join('')}`}
+function votePoll(id,i){let m=getRoom(current).messages.find(x=>x.id===id);if(!m)return;m.votes[i]=(m.votes[i]||0)+1;persist();renderMessages()}
+function replyMessage(id){replyId=id;let m=getRoom(current).messages.find(x=>x.id===id);$('replyText').textContent='Ответ: '+(m.text||m.kind).slice(0,60);$('replyBar').style.display='flex';$('messageInput').focus()}
+function cancelReply(){replyId=null;$('replyBar').style.display='none'}
+function reactMessage(id,emoji){let m=getRoom(current).messages.find(x=>x.id===id);if(!m)return;m.reactions=m.reactions||[];m.reactions.push(emoji);persist();renderMessages()}
+function copyMessage(id){let m=getRoom(current).messages.find(x=>x.id===id);if(m)copyText(m.text||'[Вложение]')}
+function editMessage(id){let m=getRoom(current).messages.find(x=>x.id===id);if(!m||!m.mine||m.kind!=='text')return;let t=prompt('Изменить:',m.text);if(t===null)return;if(!t.trim())return;m.text=t.trim();m.edited=true;persist();renderMessages()}
+function deleteMessage(id){if(!confirm('Удалить сообщение?'))return;getRoom(current).messages=getRoom(current).messages.filter(x=>x.id!==id);persist();renderMessages()}
+function pinMessage(id){let m=getRoom(current).messages.find(x=>x.id===id);if(m){m.pinned=!m.pinned;persist();renderMessages()}}
+function forwardMessage(id){
+let m=getRoom(current).messages.find(x=>x.id===id);if(!m)return;
+let choices=people.filter(p=>p.id!==current);
+openModal(`<h3>Переслать сообщение</h3>${choices.map(p=>`<button class="secondary" style="width:100%;margin:4px" onclick="forwardTo('${p.id}','${id}')">${esc(p.name)}</button>`).join('')}`);
+}
+function forwardTo(target,id){let m=getRoom(current).messages.find(x=>x.id===id);getRoom(target).messages.push({id:'f'+Date.now(),text:'↗ Переслано: '+(m.text||'[Вложение]'),mine:true,time:now(),reactions:[]});persist();closeModal();alert('Переслано')}
+function sendImage(e){
+let f=e.target.files[0];if(!f)return;if(f.size>1500000)return alert('Изображение должно быть меньше 1.5 МБ');
+let rd=new FileReader();rd.onload=()=>{getRoom(current).messages.push({id:'i'+Date.now(),kind:'image',data:rd.result,mine:true,time:now(),reactions:[]});persist();renderMessages()};rd.readAsDataURL(f);e.target.value='';
+}
+function showStickers(){
+openModal(`<h3>Стикеры и GIF</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${['😀','😂','😍','😎','🔥','💀','❤️','👍','😭','🤝','🚀','🥳','🤔','👀','💯','✨'].map(x=>`<button class="secondary" style="font-size:25px" onclick="sendSticker('${x}')">${x}</button>`).join('')}</div><p class="small">Встроенные эмодзи-стикеры. Для поиска GIF понадобится подключение к сервису.</p>`);
+}
+function sendSticker(x){getRoom(current).messages.push({id:'s'+Date.now(),text:x,mine:true,time:now(),reactions:[]});persist();closeModal();renderMessages()}
+async function startVoice(){
+if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return alert('Запись голоса не поддерживается этим браузером. Открой сайт по HTTPS.');
+if(recorder&&recorder.state==='recording'){recorder.stop();return}
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+recorder=new MediaRecorder(stream);recordChunks=[];
+recorder.ondataavailable=e=>recordChunks.push(e.data);
+recorder.onstop=()=>{
+let blob=new Blob(recordChunks,{type:recorder.mimeType||'audio/webm'});
+if(blob.size>1500000){alert('Запись слишком большая');stream.getTracks().forEach(t=>t.stop());return}
+let rd=new FileReader();rd.onload=()=>{getRoom(current).messages.push({id:'v'+Date.now(),kind:'voice',data:rd.result,mine:true,time:now(),reactions:[]});persist();renderMessages();stream.getTracks().forEach(t=>t.stop())};rd.readAsDataURL(blob);
+};
+recorder.start();alert('Запись началась. Нажми 🎤 ещё раз, чтобы остановить.');
+}catch(e){alert('Не удалось получить доступ к микрофону')}
+}
+function createPoll(){
+openModal(`<h3>Новый опрос</h3><input class="field" id="pollQuestion" placeholder="Вопрос"><input class="field" id="poll1" placeholder="Вариант 1"><input class="field" id="poll2" placeholder="Вариант 2"><input class="field" id="poll3" placeholder="Вариант 3 (необязательно)"><button class="primary" onclick="sendPoll()">Опубликовать опрос</button>`);
+}
+function sendPoll(){
+let q=$('pollQuestion').value.trim(),opts=[$('poll1').value.trim(),$('poll2').value.trim(),$('poll3').value.trim()].filter(Boolean);
+if(!q||opts.length<2)return alert('Нужны вопрос и минимум два варианта');
+getRoom(current).messages.push({id:'p'+Date.now(),kind:'poll',text:q,options:opts,votes:opts.map(()=>0),mine:true,time:now(),reactions:[]});persist();closeModal();renderMessages();
+}
+function addFolder(){let n=$('folderName').value.trim();if(!n)return;if(!folders.includes(n))folders.push(n);$('folderName').value='';persist();renderFolders()}
+function renderFolders(){$('folderList').innerHTML=folders.map(f=>`<button class="chip" onclick="setFilter('${esc(f)}')">${esc(f)}</button>`).join('')}
+function saveProfile(){
+let n=$('editName').value.trim();if(!n)return alert('Введи имя');
+profile.name=n;profile.bio=$('editBio').value;
+let f=$('profileFile').files[0];
+if(f){if(f.size>1500000)return alert('Фото должно быть меньше 1.5 МБ');let rd=new FileReader();rd.onload=()=>{profile.avatar=rd.result;persist();renderProfile()};rd.readAsDataURL(f)}
+else{persist();renderProfile()}
+alert('Профиль сохранён');
+}
+function renderProfile(){
+$('profileName').textContent=profile.name;$('profileBio').textContent=profile.bio;
+$('profilePic').innerHTML=profile.avatar?'<img src="'+profile.avatar+'">':initial(profile.name);
+$('editName').value=profile.name;$('editBio').value=profile.bio;
+}
+function changePin(){
+let p=prompt('Придумай PIN из 4 цифр');if(!p)return;if(!/^\d{4}$/.test(p))return alert('Нужно ровно 4 цифры');pin=p;persist();alert('PIN установлен');
+}
+function removePin(){if(!pin)return alert('PIN не установлен');if(prompt('Введи текущий PIN')!==pin)return alert('Неверный PIN');pin='';persist();alert('PIN отключён')}
+function exportData(){
+let data={people,rooms,folders,profile,pin};let blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nexus-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(!d.people||!d.rooms)throw 0;people=d.people;rooms=d.rooms;folders=d.folders||[];profile=d.profile||profile;pin=d.pin||'';persist();renderChats();renderContacts();renderProfile();renderFolders();alert('Данные импортированы')}catch{alert('Неверный файл резервной копии')}};rd.readAsText(f);
+}
+function lockScreen(){
+if(!pin)return;
+let tries=0;
+function ask(){let p=prompt('NEXUS заблокирован. Введи PIN');if(p===pin)return;if(p===null)return;tries++;alert('Неверный PIN');if(tries<5)ask()}
+ask();
+}
+renderChats();renderContacts();renderProfile();renderFolders();lockScreen();
+</script>
+</body>
+</html>
